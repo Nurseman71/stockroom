@@ -398,24 +398,33 @@ def _run_install(job, user, udid, device_name):
     # Via bash explicitly, so a lost executable bit (it happens when files
     # are copied around) doesn't matter.
     cmd = ["/bin/bash", str(INSTALL_SCRIPT), "--device", udid, "--device-name", device_name, "--yes", user["name"]]
+    ok = False
     try:
+        # errors="replace": bash and xcodebuild can print bytes that aren't
+        # valid UTF-8; a strict decode used to kill this thread mid-install
+        # and leave the page on "Building…" forever.
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                stdin=subprocess.DEVNULL, text=True, cwd=str(BASE_DIR))
+                                stdin=subprocess.DEVNULL, text=True, encoding="utf-8",
+                                errors="replace", cwd=str(BASE_DIR))
         for line in proc.stdout:
             with _install_lock:
                 job["log"].append(line.rstrip("\n"))
                 del job["log"][:-INSTALL_LOG_LINES]
-        code = proc.wait()
+        ok = proc.wait() == 0
+        if ok:
+            update_user(user["id"], phoneName=device_name, phoneUDID=udid,
+                        installedAt=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
     except OSError as e:
+        ok = False
         with _install_lock:
             job["log"].append(f"Couldn't start the installer: {e}")
-        code = -1
-    ok = code == 0
-    if ok:
-        update_user(user["id"], phoneName=device_name, phoneUDID=udid,
-                    installedAt=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
-    with _install_lock:
-        job["state"] = "done" if ok else "failed"
+    except Exception as e:  # never leave the job stuck on "running"
+        ok = False
+        with _install_lock:
+            job["log"].append(f"Installer stopped unexpectedly: {e}")
+    finally:
+        with _install_lock:
+            job["state"] = "done" if ok else "failed"
 
 
 # The Users page and its API hand out every token, so they answer only a

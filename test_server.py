@@ -519,6 +519,30 @@ class InstallOnPhoneTests(unittest.TestCase):
         self.assertIn("Build failed.", job["log"])
         self.assertNotIn("phoneName", server.load_users()[0])
 
+    def test_output_that_is_not_valid_utf8_still_finishes_the_job(self):
+        # bash 3.2 on macOS printed "DNAME\xe2: unbound variable" when a
+        # variable was followed by "…"; the half character used to kill the
+        # reader thread and leave the page on "Building…" forever.
+        self.fake_script(r"printf 'line 156: DNAME\342: unbound variable\n' >&2; exit 1")
+        u = server.add_user("Alex")
+        server.start_install(u, "00008150-000B11112222333E", "Alex's iPhone")
+        job = self.wait()
+        self.assertEqual(job["state"], "failed")
+        self.assertTrue(any("unbound variable" in line for line in job["log"]))
+
+    def test_an_unexpected_error_still_finishes_the_job(self):
+        self.fake_script("exit 0")
+        u = server.add_user("Alex")
+        real = server.update_user
+        server.update_user = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("disk full"))
+        try:
+            server.start_install(u, "00008150-000B11112222333E", "Alex's iPhone")
+            job = self.wait()
+        finally:
+            server.update_user = real
+        self.assertEqual(job["state"], "failed")
+        self.assertTrue(any("disk full" in line for line in job["log"]))
+
     def test_only_one_install_at_a_time(self):
         self.fake_script("sleep 1")
         u = server.add_user("Alex")

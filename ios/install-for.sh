@@ -130,9 +130,11 @@ fi
 # Passed as an xcconfig file, not on the command line, so the token never
 # shows up in the process list.
 umask 077
+# xcconfig treats "//" as a comment; "/$()/" survives parsing and expands to "//".
+SERVER_XC="$(printf '%s' "$SERVER" | sed 's#//#/$()/#g')"
 cat > "$WORK/preset.xcconfig" <<CFG
 STOCKROOM_PRESET_NAME = $WHO
-STOCKROOM_PRESET_SERVER = $SERVER
+STOCKROOM_PRESET_SERVER = $SERVER_XC
 STOCKROOM_PRESET_TOKEN = $TOKEN
 CFG
 
@@ -141,6 +143,7 @@ echo "Building for $WHO (a minute or two)…"
 if ! xcodebuild -project "$PROJECT" -scheme Stockroom -configuration Debug \
         -destination "id=$UDID" -derivedDataPath "$WORK/build" \
         -xcconfig "$WORK/preset.xcconfig" -allowProvisioningUpdates \
+        -allowProvisioningDeviceRegistration \
         build > "$WORK/build.log" 2>&1; then
     echo "--- last 30 lines of the build log ---" >&2
     tail -30 "$WORK/build.log" >&2
@@ -150,7 +153,16 @@ fi
 APP="$WORK/build/Build/Products/Debug-iphoneos/Stockroom.app"
 [ -d "$APP" ] || die "Build finished but Stockroom.app wasn't where expected."
 
-echo "Installing on $DNAME…"
+# Read the preset back out of the built app before installing, so a value
+# lost on the way into Info.plist fails here instead of on the phone.
+PB=/usr/libexec/PlistBuddy
+GOT_SERVER="$("$PB" -c 'Print :StockroomPresetServer' "$APP/Info.plist" 2>/dev/null || true)"
+GOT_TOKEN="$("$PB" -c 'Print :StockroomPresetToken' "$APP/Info.plist" 2>/dev/null || true)"
+echo "Built-in server: ${GOT_SERVER:-(missing)}"
+[ "$GOT_SERVER" = "$SERVER" ] || die "Built app has server \"${GOT_SERVER}\", expected \"${SERVER}\"."
+[ "$GOT_TOKEN" = "$TOKEN" ] || die "Built app doesn't carry ${WHO}'s token (found ${#GOT_TOKEN} characters)."
+
+echo "Installing on ${DNAME}…"
 xcrun devicectl device install app --device "$UDID" "$APP" > "$WORK/install.log" 2>&1 \
     || { tail -20 "$WORK/install.log" >&2; die "Install failed — is the phone unlocked?"; }
 
