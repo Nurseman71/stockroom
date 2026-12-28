@@ -54,7 +54,7 @@ struct PrintedLabel: View {
                     .fill(Color.black)
                     .frame(width: 79, height: 79)       // 1.1 in, as on the web label
                     .padding(9)                         // quiet zone (~4 modules)
-                Text("Scan to open\nthis box in Stockroom")
+                Text("Scan to open\nthis box in StockroomDuo")
                     .font(.system(size: 7, design: .monospaced))
                     .foregroundStyle(Self.gray)
             }

@@ -1,4 +1,4 @@
-# Stockroom
+# StockroomDuo
 
 Local storage tracker (`index.html`) synced by `storage_tracker_server.py`, a
 Python stdlib-only HTTP server. See that file's docstring for run

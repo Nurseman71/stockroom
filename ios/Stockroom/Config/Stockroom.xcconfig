@@ -20,4 +20,8 @@ STOCKROOM_PRESET_NAME =
 STOCKROOM_PRESET_SERVER =
 STOCKROOM_PRESET_TOKEN =
 
+// Name shown under the icon. Only the label: the target, bundle id and Keychain
+// service stay "Stockroom", so installs update in place and keep their data.
+INFOPLIST_KEY_CFBundleDisplayName = StockroomDuo
+
 #include? "Stockroom.local.xcconfig"

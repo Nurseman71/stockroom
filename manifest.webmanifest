@@ -1,6 +1,6 @@
 {
-  "name": "Stockroom — Storage Tracker",
-  "short_name": "Stockroom",
+  "name": "StockroomDuo — Storage Tracker",
+  "short_name": "StockroomDuo",
   "description": "What's in the box, and where the box is.",
   "start_url": "./",
   "scope": "./",

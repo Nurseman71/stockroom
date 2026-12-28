@@ -54,7 +54,7 @@ struct LabelScannerSheet: View {
                         if lookingUp {
                             HStack(spacing: 8) { ProgressView(); Text("Looking for that box…") }
                         } else {
-                            Text(message ?? "Point at a Stockroom box label")
+                            Text(message ?? "Point at a StockroomDuo box label")
                         }
                     }
                     .font(.callout.weight(.medium))
@@ -76,7 +76,7 @@ struct LabelScannerSheet: View {
     private func handle(_ payload: String) {
         guard !lookingUp else { return }
         guard let id = LabelCode.boxID(from: payload) else {
-            message = "That QR code isn't a Stockroom label."
+            message = "That QR code isn't a StockroomDuo label."
             return
         }
         if store.box(id: id) != nil {

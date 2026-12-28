@@ -97,7 +97,7 @@ struct LabelPrintView: View {
         guard !boxes.isEmpty, store.isConfigured, pdf == nil else { return }
         let data = LabelSheet.pdf(for: LabelSheet.shelfOrder(boxes), linkBase: store.serverURLString)
         pdf = data
-        let name = boxes.count == 1 ? "Stockroom Box \(boxes[0].box) Label.pdf" : "Stockroom Labels.pdf"
+        let name = boxes.count == 1 ? "StockroomDuo Box \(boxes[0].box) Label.pdf" : "StockroomDuo Labels.pdf"
         let url = FileManager.default.temporaryDirectory.appending(path: name)
         if (try? data.write(to: url, options: .atomic)) != nil { fileURL = url }
     }

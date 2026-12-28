@@ -167,5 +167,5 @@ xcrun devicectl device install app --device "$UDID" "$APP" > "$WORK/install.log"
     || { tail -20 "$WORK/install.log" >&2; die "Install failed — is the phone unlocked?"; }
 
 echo
-echo "✓ Stockroom is on $DNAME, set up for $WHO."
+echo "✓ StockroomDuo is on $DNAME, set up for $WHO."
 echo "  Open it once there (Tailscale must be connected) — it syncs on its own."

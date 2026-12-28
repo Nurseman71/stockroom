@@ -71,7 +71,7 @@ struct BoxListView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Stockroom")
+        .navigationTitle("StockroomDuo")
         .searchable(text: $query, prompt: "Box, contents, location, tag")
         .overlay { emptyState }
         .refreshable { await store.sync() }

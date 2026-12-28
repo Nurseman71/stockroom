@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Stockroom Users</title>
+<title>StockroomDuo Users</title>
 <!--
   Served only by storage_tracker_server.py at http://localhost:8787/users,
   and only to a browser on the Stockroom Mac itself. The server injects the
@@ -90,7 +90,7 @@
 
   <div class="help">
     <b>Setting up a phone:</b> plug it into this Mac and press <b>Install on iPhone</b> on that person's card.
-    Stockroom goes onto the phone already connected as them, with nothing to type on the phone.
+    StockroomDuo goes onto the phone already connected as them, with nothing to type on the phone.
     <br><b>Reset token</b> disconnects that one phone; press Install on iPhone again to reconnect it.
     Installs last about a year; installing again renews it.
   </div>
@@ -207,7 +207,7 @@
       const picked = panel.querySelector('input[name="' + group + '"]:checked');
       if (!picked) return say('Pick ' + u.name + '\u2019s phone first.');
       const dev = devices.find(d => d.udid === picked.value);
-      if (!confirm('Install Stockroom on \u201c' + dev.name + '\u201d for ' + u.name + '?\n\n' +
+      if (!confirm('Install StockroomDuo on \u201c' + dev.name + '\u201d for ' + u.name + '?\n\n' +
                    'That phone will sync as ' + u.name + ' from now on. Don\u2019t pick your own phone.')) return;
       try {
         activeJob = await api({ id: u.id, udid: dev.udid, deviceName: dev.name }, '/api/install');
@@ -246,7 +246,7 @@
       close.onclick = () => { panel.hidden = true; btn.disabled = false; load(); };
       if (job.state === 'done') {
         line.className = 'progress ok';
-        line.textContent = '\u2713 Installed on ' + job.device + '. Open Stockroom on the phone \u2014 it connects by itself.';
+        line.textContent = '\u2713 Installed on ' + job.device + '. Open StockroomDuo on the phone \u2014 it connects by itself.';
         panel.replaceChildren(line, el('div', { className: 'actions' }, close));
       } else {
         line.className = 'progress bad';

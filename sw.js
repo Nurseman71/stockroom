@@ -28,7 +28,7 @@
  *   like unstyled fallback text.
  */
 
-const VERSION = 'stockroom-v2';   // v2 (Nov 10 2026): new Duo Fold icon -- icons are served cache-first
+const VERSION = 'stockroom-v3';   // v3 (Dec 28 2026): app renamed StockroomDuo -- the cached manifest carries the name
 const SHELL   = VERSION + '-shell';
 const RUNTIME = VERSION + '-runtime';
 
@@ -91,9 +91,9 @@ self.addEventListener('fetch', (event) => {
         const cached = await caches.match(SHELL_KEY, { cacheName: SHELL });
         if (cached) return cached;
         return new Response(
-          '<!doctype html><meta charset="utf-8"><title>Stockroom offline</title>' +
+          '<!doctype html><meta charset="utf-8"><title>StockroomDuo offline</title>' +
           '<body style="font-family:system-ui;background:#1C1F26;color:#EDEAE0;padding:2rem">' +
-          '<h1>Stockroom is offline</h1><p>This device has not cached a copy of the app yet. ' +
+          '<h1>StockroomDuo is offline</h1><p>This device has not cached a copy of the app yet. ' +
           'Open it once while connected, then it will work from here.</p>',
           { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
         );
